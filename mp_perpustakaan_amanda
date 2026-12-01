@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -9,13 +8,16 @@
 #include <cctype>
 using namespace std;
 
-// STATUS BUKU
-enum StatusBuku { TERSEDIA, SEDANG_DIPINJAM };
+// Status Buku 
+enum StatusBuku {
+    TERSEDIA,
+    SEDANG_DIPINJAM
+};
 
-// DATA BUKU
+// Data Buku 
 struct Buku {
     string id;
-    string judul;
+    string judul; 
     string pengarang;
     string penerbit;
     StatusBuku status;
@@ -30,129 +32,154 @@ vector<Buku> daftarBuku = {
     {"04", "judul4", "pengarang4", "penerbit4", SEDANG_DIPINJAM, "007"}
 };
 
-// ID BUKU TERDAFTAR
+// DATA ID BUKU DAN SISWA
 set<string> idBuku = {"01", "02", "03", "04"};
-
-// DATA DAN PEMINJAMAN SISWA
-map<string, string> dataSiswa = {{"007", "Siswa 007"}};
+map<string, string> dataSiswa = {
+    {"007", "Siswa 007"},
+    {"008", "Siswa 008"}
+};
 map<string, vector<string>> pinjaman = {
     {"007", {"02", "04"}},
     {"008", {"03"}}
 };
 string idSiswa = "007";
 
-// SEARCH BUKU
+// FUNGSI PENCARIAN BUKU
 Buku* searchBuku(string id) {
     for (auto it = daftarBuku.begin(); it != daftarBuku.end(); it++) {
-        if (it->id == id)
+        if (it->id == id) {
             return &(*it);
+        }
     }
     return nullptr;
 }
 
-// PERUBAHAN STATUS BUKU
+// FUNGSI PERUBAHAN STATUS BUKU
 void ubahStatus(Buku &buku, StatusBuku status, string peminjam = "") {
     buku.status = status;
     buku.peminjam = peminjam;
 }
 
-// DETAIL BUKU
+// FUNGSI DETAIL BUKU
 void tampilkanDetail(const Buku &buku) {
-    cout << buku.id << " | " << buku.judul << " | "
-         << buku.pengarang << " | " << buku.penerbit << " | "
-         << (buku.status == TERSEDIA ? "1" : "0") << endl;
+    cout << left
+         << setw(5) << buku.id
+         << setw(12) << buku.judul
+         << setw(15) << buku.pengarang
+         << setw(15) << buku.penerbit
+         << (buku.status == TERSEDIA ? "1" : "0")
+         << endl;
 }
-
 void tampilkanDetail(const Buku *buku) {
-    if (buku != nullptr)
+    if (buku != nullptr) {
         cout << buku->id;
+    }
 }
 
-// TABEL BUKU
+// FUNGSI MENAMPILKAN TABEL BUKU
 void tampilkanTabel() {
-    cout << "\nID | JUDUL | PENGARANG | PENERBIT | TERSEDIA\n";
-    cout << "---------------------------------------------------\n";
+    cout << "\nDAFTAR BUKU PERPUSTAKAAN\n";
 
+    cout << left
+         << setw(5) << "ID"
+         << setw(12) << "JUDUL"
+         << setw(15) << "PENGARANG"
+         << setw(15) << "PENERBIT"
+         << "TERSEDIA" << endl;
+    cout << "--------------------------------------------------------------\n";
     for (auto it = daftarBuku.begin(); it != daftarBuku.end(); it++) {
         tampilkanDetail(*it);
     }
-}
-
-// PEMINJAMAN SISWA
-void tampilkanPinjaman() {
-    cout << "\nNomor siswa " << idSiswa << " sedang meminjam buku ";
-
-    for (int i = 0; i < pinjaman[idSiswa].size(); i++) {
-        if (i > 0) cout << ", ";
-        tampilkanDetail(searchBuku(pinjaman[idSiswa][i]));
-    }
-
     cout << endl;
 }
 
-// MENAMPILKAN PESAN "TERIMA KASIH"
+// FUNGSI MENAMPILKAN PINJAMAN SISWA
+void tampilkanPinjaman() {
+    cout << "\nNomor siswa " << idSiswa
+         << " sedang meminjam buku ";
+    for (int i = 0; i < pinjaman[idSiswa].size(); i++) {
+        if (i > 0) {
+            cout << ", ";
+        }
+        tampilkanDetail(searchBuku(pinjaman[idSiswa][i]));
+    }
+    cout << endl;
+}
+
+// FUNGSI MENAMPILKAN PESAN
 void tampilkanPesan(string pesan = "Terima kasih") {
     cout << pesan << endl;
 }
 
-// PEMINJAMAN BUKU
+// FUNGSI PEMINJAMAN BUKU
 void pinjamBuku() {
+    // Memeriksa batas maksimal peminjaman
     if (pinjaman[idSiswa].size() >= 2) {
-        tampilkanPesan("Anda sudah meminjam 2 buku, tidak bisa meminjam lagi");
+        tampilkanPesan(
+            "Anda sudah meminjam 2 buku, tidak bisa meminjam lagi"
+        );
         return;
     }
-
     string id;
     cout << "\nTulis ID buku yang akan dipinjam:\n";
     cout << "Your input: ";
     cin >> id;
-
     try {
-        if (idBuku.count(id) == 0)
-            throw runtime_error("Mohon maaf buku " + id + " tidak ada di dalam daftar");
-
+        // Memeriksa ID buku
+        if (idBuku.count(id) == 0) {
+            throw runtime_error(
+                "Mohon maaf buku " + id +
+                " tidak ada di dalam daftar"
+            );
+        }
         Buku *buku = searchBuku(id);
-
-        if (buku->status == SEDANG_DIPINJAM)
-            throw runtime_error("Mohon maaf buku sedang dipinjam.");
-
+        // Memeriksa ketersediaan buku
+        if (buku->status == SEDANG_DIPINJAM) {
+            throw runtime_error(
+                "Mohon maaf buku sedang dipinjam."
+            );
+        }
+        // Mengubah status dan mencatat peminjaman
         ubahStatus(*buku, SEDANG_DIPINJAM, idSiswa);
         pinjaman[idSiswa].push_back(id);
-
         cout << "Siswa " << idSiswa
-             << " telah berhasil meminjam buku " << id << endl;
+             << " telah berhasil meminjam buku "
+             << id << endl;
     }
     catch (runtime_error &e) {
         cout << e.what() << endl;
     }
 }
 
-// PENGEMBALIAN BUKU
+// FUNGSI PENGEMBALIAN BUKU
 void kembalikanBuku() {
     string id;
     cout << "\nTulis ID buku yang akan dikembalikan:\n";
     cout << "Your input: ";
     cin >> id;
-
     try {
         Buku *buku = searchBuku(id);
-
-        if (idBuku.count(id) == 0 || buku->peminjam != idSiswa)
-            throw runtime_error("Buku tidak ditemukan dalam daftar pinjaman Anda");
-
+        // Memeriksa ID dan peminjam buku
+        if (idBuku.count(id) == 0 ||
+            buku->peminjam != idSiswa) {
+            throw runtime_error(
+                "Buku tidak ditemukan dalam daftar pinjaman Anda"
+            );
+        }
+        // Mengubah status buku menjadi tersedia
         ubahStatus(*buku, TERSEDIA);
-
+        // Menghapus buku dari daftar pinjaman
         auto &daftarPinjaman = pinjaman[idSiswa];
-
-        for (auto it = daftarPinjaman.begin(); it != daftarPinjaman.end(); it++) {
+        for (auto it = daftarPinjaman.begin();
+             it != daftarPinjaman.end(); it++) {
             if (*it == id) {
                 daftarPinjaman.erase(it);
                 break;
             }
         }
-
         cout << "Siswa " << idSiswa
-             << " telah berhasil mengembalikan buku " << id << endl;
+             << " telah berhasil mengembalikan buku "
+             << id << endl;
     }
     catch (runtime_error &e) {
         cout << e.what() << endl;
@@ -162,65 +189,59 @@ void kembalikanBuku() {
 // PILIHAN MENU
 char menuValid[] = {'T', 'S', 'P', 'K', 'L'};
 
-// MENAMPILKAN MENU
+// FUNGSI MENAMPILKAN MENU
 void tampilkanMenu() {
     cout << "\nPilihan menu:\n";
-    cout << "    1. Lihat tabel ('T')\n";
-    cout << "    2. Lihat pinjaman saya ('S')\n";
-    cout << "    3. Pinjam buku ('P')\n";
-    cout << "    4. Kembalikan buku ('K')\n";
-    cout << "    5. Keluar ('L')\n";
+    cout << "1. Lihat tabel ('T')\n";
+    cout << "2. Lihat pinjaman saya ('S')\n";
+    cout << "3. Pinjam buku ('P')\n";
+    cout << "4. Kembalikan buku ('K')\n";
+    cout << "5. Keluar ('L')\n";
     cout << "Your input: ";
 }
 
-// MAIN PROGRAM
+// MAIN UTAMA
 int main() {
     char pilihan;
-
     cout << "WELCOME TO THE SCHOOL LIBRARY!\n";
-
     while (true) {
+        // Menampilkan menu
         tampilkanMenu();
         cin >> pilihan;
-
+        // Mengubah input menjadi huruf kapital
         pilihan = toupper(pilihan);
         bool valid = false;
-
+        // Memeriksa validitas pilihan menu
         for (char menu : menuValid) {
             if (pilihan == menu) {
                 valid = true;
                 break;
             }
         }
-
+        // Menangani input tidak valid
         if (!valid) {
-            cout << "Input tidak ada di pilihan menu\n";
+            cout << "\nInput tidak ada di pilihan menu\n";
             continue;
         }
-
+        // Menjalankan menu sesuai pilihan
         switch (pilihan) {
             case 'T':
                 tampilkanTabel();
                 break;
-
             case 'S':
                 tampilkanPinjaman();
                 break;
-
             case 'P':
                 pinjamBuku();
                 break;
-
             case 'K':
                 kembalikanBuku();
                 break;
-
             case 'L':
                 tampilkanPesan("Program ditutup");
                 tampilkanPesan();
                 return 0;
         }
     }
-
     return 0;
 }
