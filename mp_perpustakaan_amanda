@@ -1,0 +1,197 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <vector>
+#include <set>
+#include <map>
+#include <stdexcept>
+#include <cctype>
+using namespace std;
+
+// STATUS BUKU 
+enum StatusBuku { TERSEDIA, SEDANG_DIPINJAM };
+
+// DATA BUKU
+struct Buku {
+    string id;
+    string judul; 
+    string pengarang; 
+    string penerbit;
+    StatusBuku status;
+    string peminjam;
+};
+
+// DATA AWAL BUKU
+vector<Buku> daftarBuku = {
+    {"01", "judul1", "pengarang1", "penerbit1", TERSEDIA, ""},
+    {"02", "judul2", "pengarang2", "penerbit2", SEDANG_DIPINJAM, "007"},
+    {"03", "judul3", "pengarang3", "penerbit3", SEDANG_DIPINJAM, "008"},
+    {"04", "judul4", "pengarang4", "penerbit4", SEDANG_DIPINJAM, "007"}
+};
+
+// ID BUKU TERDAFTAR
+set<string> idBuku = {"01", "02", "03", "04"};
+
+// DATA DAN PEMINJAMAN SISWA
+map<string, string> dataSiswa = {{"007", "Siswa 007"}};
+map<string, vector<string>> pinjaman = {
+    {"007", {"02", "04"}},
+    {"008", {"03"}}
+};
+string idSiswa = "007";
+
+// SEARCH BUKU 
+Buku* searchBuku(string id) {
+    for (auto it = daftarBuku.begin(); it != daftarBuku.end(); it++) {
+        if (it->id == id)
+            return &(*it);
+    }
+    return nullptr;
+}
+
+// PERUBAHAN STATUS BUKU
+void ubahStatus(Buku &buku, StatusBuku status, string peminjam = "") {
+    buku.status = status;
+    buku.peminjam = peminjam;
+}
+
+// DETAIL BUKU
+void tampilkanDetail(const Buku &buku) {
+    cout << buku.id << " | " << buku.judul << " | "
+         << buku.pengarang << " | " << buku.penerbit << " | "
+         << (buku.status == TERSEDIA ? "1" : "0") << endl;
+}
+void tampilkanDetail(const Buku *buku) {
+    if (buku != nullptr)
+        cout << buku->id;
+}
+
+// TABEL BUKU
+void tampilkanTabel() {
+    cout << "ID | JUDUL   | PENGARANG   | PENERBIT   | TERSEDIA";
+    cout << "---------------------------------------------------";
+    for (auto it = daftarBuku.begin(); it != daftarBuku.end(); it++) {
+        tampilkanDetail(*it);
+    }
+}
+
+// PEMINJAMAN SISWA 
+void tampilkanPinjaman() {
+    cout << "Nomor siswa " << idSiswa << " sedang meminjam buku ";
+    for (int i = 0; i < pinjaman[idSiswa].size(); i++) {
+        if (i > 0) cout << ", ";
+        tampilkanDetail(searchBuku(pinjaman[idSiswa][i]));
+    }
+    cout << endl;
+}
+
+// MENAMPILKAN PESAN "TERIMA KASIH" 
+void tampilkanPesan(string pesan = "Terima kasih") {
+    cout << pesan << endl;
+}
+
+// PEMINJAMAN BUKU
+void pinjamBuku() {
+    if (pinjaman[idSiswa].size() >= 2) {
+        tampilkanPesan("Anda sudah meminjam 2 buku, tidak bisa meminjam lagi");
+        return;
+    }
+    string id;
+    cout << "Tulis ID buku yang akan dipinjam:Your input: ";
+    cin >> id;
+    try {
+        if (idBuku.count(id) == 0)
+            throw runtime_error("Mohon maaf buku " + id + " tidak ada di dalam daftar");
+        Buku *buku = searchBuku(id);
+        if (buku->status == SEDANG_DIPINJAM)
+            throw runtime_error("Mohon maaf buku sedang dipinjam.");
+        ubahStatus(*buku, SEDANG_DIPINJAM, idSiswa);
+        pinjaman[idSiswa].push_back(id);
+        cout << "Siswa " << idSiswa
+             << " telah berhasil meminjam buku " << id << endl;
+    }
+    catch (runtime_error &e) {
+        cout << e.what() << endl;
+    }
+}
+
+// PENGEMBALIAN BUKU
+void kembalikanBuku() {
+    string id;
+    cout << "Tulis ID buku yang akan dikembalikan:Your input: ";
+    cin >> id;
+    try {
+        Buku *buku = searchBuku(id);
+        if (idBuku.count(id) == 0 || buku->peminjam != idSiswa)
+            throw runtime_error("Buku tidak ditemukan dalam daftar pinjaman Anda");
+        ubahStatus(*buku, TERSEDIA);
+        auto &daftarPinjaman = pinjaman[idSiswa];
+        for (auto it = daftarPinjaman.begin(); it != daftarPinjaman.end(); it++) {
+            if (*it == id) {
+                daftarPinjaman.erase(it);
+                break;
+            }
+        }
+
+        cout << "Siswa " << idSiswa
+             << " telah berhasil mengembalikan buku " << id << endl;
+    }
+    catch (runtime_error &e) {
+        cout << e.what() << endl;
+    }
+}
+
+// PILIHAN MENU 
+char menuValid[] = {'T', 'S', 'P', 'K', 'L'};
+
+// MENAMPILKAN MENU
+void tampilkanMenu() {
+    cout << "Pilihan menu:";
+    cout << "    1. Lihat tabel ('T')";
+    cout << "    2. Lihat pinjaman saya ('S')";
+    cout << "    3. Pinjam buku ('P')";
+    cout << "    4. Kembalikan buku ('K')";
+    cout << "    5. Keluar ('L')";
+    cout << "Your input: ";
+}
+
+// MAIN PROGRAM
+int main() {
+    char pilihan;
+    cout << "WELCOME TO THE SCHOOL LIBRARY!";
+    while (true) {
+        tampilkanMenu();
+        cin >> pilihan;
+        pilihan = toupper(pilihan);
+        bool valid = false;
+        for (char menu : menuValid) {
+            if (pilihan == menu) {
+                valid = true;
+                break;
+            }
+        }
+        if (!valid) {
+            cout << "Input tidak ada di pilihan menu";
+            continue;
+        }
+        switch (pilihan) {
+            case 'T':
+                tampilkanTabel();
+                break;
+            case 'S':
+                tampilkanPinjaman();
+                break;
+            case 'P':
+                pinjamBuku();
+                break;
+            case 'K':
+                kembalikanBuku();
+                break;
+            case 'L':
+                tampilkanPesan("Program ditutup");
+                tampilkanPesan();
+                return 0;
+        }
+    }
+    return 0; 
+}
